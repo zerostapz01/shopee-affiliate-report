@@ -75,8 +75,13 @@
         .data-card h3 { font-size: 15px; margin-top: 0; margin-bottom: 15px; color: var(--text-main); border-bottom: 1px solid var(--bg-color); padding-bottom: 10px; }
         
         .list-item { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; font-size: 13px; }
-        .list-item .name { flex: 1; padding-right: 10px; color: var(--text-muted); word-break: break-word; line-height: 1.4; }
-        .list-item .amt { font-weight: 600; color: var(--primary); white-space: nowrap; }
+        .list-item .name { flex: 1; padding-right: 10px; color: var(--text-muted); word-break: break-word; line-height: 1.4; display: flex; align-items: flex-start; gap: 8px;}
+        .list-item .prod-title { flex: 1; }
+        .list-item .rank-badge { min-width: 20px; font-weight: 600; color: var(--primary); }
+        .list-item .amt { font-weight: 600; color: var(--primary); white-space: nowrap; margin-top: 2px; }
+
+        /* ป้ายจำนวนชิ้น */
+        .qty-badge { background: #eefcf5; color: var(--success); font-size: 11px; padding: 2px 6px; border-radius: 4px; white-space: nowrap; border: 1px solid #c3e6cb; margin-top: 1px; }
 
         /* Progress Bar for Sub_id */
         .progress-container { width: 100%; background: #f0f0f0; border-radius: 4px; height: 6px; margin-top: 6px; overflow: hidden; }
@@ -155,14 +160,14 @@
     <div class="data-grid">
         
         <div class="data-card">
-            <h3>🏆 Top 5 สินค้าทำเงิน (Best Sellers)</h3>
+            <h3>🏆 Top 10 สินค้าทำเงิน (Best Sellers)</h3>
             <div id="topProductsList">
                 <div class="empty-state">รออัปโหลดไฟล์...</div>
             </div>
         </div>
 
         <div class="data-card">
-            <h3>🎯 เช็คช่องทางทำเงิน (Sub_id2 Tracker)</h3>
+            <h3>🎯 Top 10 ช่องทางทำเงิน (Sub_id2 Tracker)</h3>
             <div id="subIdList">
                 <div class="empty-state">รออัปโหลดไฟล์...</div>
             </div>
@@ -195,6 +200,7 @@
             const IDX_STATUS = 1; 
             const IDX_DATE = 3;   
             const IDX_PRODUCT = 10; 
+            const IDX_QTY = 18; // คอลัมน์จำนวนสินค้า
             const IDX_AK = 36;    
             const IDX_SUB2 = 42;  
 
@@ -209,6 +215,9 @@
                     let status = cols[IDX_STATUS] ? cols[IDX_STATUS].trim() : '';
                     let dateStr = cols[IDX_DATE] ? cols[IDX_DATE].split(' ')[0] : ''; 
                     let product = cols[IDX_PRODUCT] ? cols[IDX_PRODUCT].trim() : 'ไม่ทราบชื่อสินค้า';
+                    
+                    let qty = parseInt(cols[IDX_QTY].replace(/"/g,'').trim()) || 1; // ดึงจำนวนชิ้น
+                    
                     let sub2 = cols[IDX_SUB2] ? cols[IDX_SUB2].trim() : '';
                     if(!sub2) sub2 = "ไม่ระบุ (Unknown)";
 
@@ -223,7 +232,8 @@
                         date: dateStr,
                         product: product,
                         subId2: sub2,
-                        ak: valAK
+                        ak: valAK,
+                        qty: qty // บันทึกจำนวน
                     });
                 }
             }
@@ -256,7 +266,14 @@
             if(item.date) dates.push(item.date);
 
             if(item.ak > 0 && item.status !== 'cancel') {
-                productMap[item.product] = (productMap[item.product] || 0) + item.ak;
+                // จัดอันดับสินค้า โดยเก็บทั้งยอดเงิน(ak) และจำนวน(qty)
+                if(!productMap[item.product]) {
+                    productMap[item.product] = { ak: 0, qty: 0 };
+                }
+                productMap[item.product].ak += item.ak;
+                productMap[item.product].qty += item.qty;
+
+                // จัดอันดับ Sub ID
                 subIdMap[item.subId2] = (subIdMap[item.subId2] || 0) + item.ak;
             }
         });
@@ -283,34 +300,41 @@
         document.getElementById('netPending').innerText = fMoney(income.pending);
         document.getElementById('netCancel').innerText = fMoney(income.cancel);
 
-        const sortedProducts = Object.entries(productMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        // ดึง 10 อันดับแรก โดยใช้ยอดเงิน (ak) ในการเรียง
+        const sortedProducts = Object.entries(productMap).sort((a, b) => b[1].ak - a[1].ak).slice(0, 10);
         let prodHTML = '';
         if(sortedProducts.length === 0) {
             prodHTML = '<div class="empty-state">ไม่พบยอดค่าคอมมิชชั่นของสินค้า</div>';
         } else {
             sortedProducts.forEach((p, index) => {
-                let medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🔹';
+                let rank = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}.`;
                 prodHTML += `
                 <div class="list-item">
-                    <div class="name">${medal} ${p[0]}</div>
-                    <div class="amt">${fMoney(p[1])}</div>
+                    <div class="name">
+                        <span class="rank-badge">${rank}</span> 
+                        <span class="prod-title">${p[0]}</span>
+                        <span class="qty-badge">${p[1].qty} ชิ้น</span>
+                    </div>
+                    <div class="amt">${fMoney(p[1].ak)}</div>
                 </div>`;
             });
         }
         document.getElementById('topProductsList').innerHTML = prodHTML;
 
+        // ดึง 10 อันดับแรก
         const sortedSubIds = Object.entries(subIdMap).sort((a, b) => b[1] - a[1]);
         let subIdHTML = '';
         if(sortedSubIds.length === 0) {
             subIdHTML = '<div class="empty-state">ไม่พบข้อมูล Sub_id2 หรือไม่มียอดคอมมิชชั่น</div>';
         } else {
             const maxSubVal = sortedSubIds[0][1]; 
-            sortedSubIds.slice(0, 5).forEach(s => {
+            sortedSubIds.slice(0, 10).forEach((s, index) => {
                 let percent = (s[1] / maxSubVal) * 100;
+                let rank = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}.`;
                 subIdHTML += `
                 <div style="margin-bottom: 12px;">
                     <div class="list-item" style="margin-bottom: 2px;">
-                        <div class="name" style="color:var(--text-main); font-weight:500;">📌 ${s[0]}</div>
+                        <div class="name"><span class="rank-badge">${rank}</span> <span class="prod-title">${s[0]}</span></div>
                         <div class="amt">${fMoney(s[1])}</div>
                     </div>
                     <div class="progress-container">
