@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopee Affiliate Report Pro | 3RD STUDIO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ee4d2d;
+            --primary-hover: #d73a1c;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border-color: #e1e4e8;
+            --success: #2ea44f;
+            --warning: #f6c23e;
+            --danger: #e74a3b;
+            --info: #36b9cc;
+        }
+
+        body { font-family: 'Prompt', sans-serif; background-color: var(--bg-color); color: var(--text-main); margin: 0; padding: 30px 15px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 850px; background: var(--card-bg); padding: 35px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); }
+        
+        .header-area { text-align: center; margin-bottom: 25px; }
+        h2 { color: var(--primary); margin: 0; font-weight: 700; font-size: 30px; }
+        .credit-badge { display: inline-block; background: #333; color: #fff; padding: 4px 12px; border-radius: 50px; font-size: 12px; margin-top: 8px; font-weight: 500; letter-spacing: 0.5px;}
+        
+        .date-badge { display: none; background: #eef2f5; color: var(--text-muted); padding: 8px 15px; border-radius: 8px; font-size: 13px; font-weight: 500; text-align: center; margin-bottom: 20px; border: 1px solid var(--border-color); }
+
+        .upload-section { background-color: #ffffff; border: 2px dashed var(--primary); border-radius: 12px; padding: 25px; text-align: center; cursor: pointer; transition: 0.3s; margin-bottom: 25px; }
+        .upload-section:hover { background-color: #fff2f0; }
+        .upload-section label { cursor: pointer; color: var(--primary); font-weight: 700; font-size: 18px; display: block; margin-bottom: 5px; }
+        input[type="file"] { display: none; }
+
+        .section-title { font-weight: 700; font-size: 18px; margin: 30px 0 15px 0; color: var(--text-main); border-left: 4px solid var(--primary); padding-left: 10px; display: flex; justify-content: space-between; align-items: center;}
+
+        /* Order Cards */
+        .order-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+        .order-card { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .order-card .title { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 5px; }
+        .order-card .value { font-size: 24px; font-weight: 700; }
+        
+        .border-primary { border-bottom: 4px solid var(--primary); }
+        .border-success { border-bottom: 4px solid var(--success); }
+        .border-warning { border-bottom: 4px solid var(--warning); }
+        .border-danger { border-bottom: 4px solid var(--danger); }
+        
+        .text-primary { color: var(--primary); }
+        .text-success { color: var(--success); }
+        .text-warning { color: #d39e00; }
+        .text-danger { color: var(--danger); }
+
+        /* Revenue Breakdown */
+        .rev-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        
+        /* กล่องใหญ่สีแดง (สำเร็จ + รอดำเนินการ) */
+        .rev-total-red-card { background: linear-gradient(135deg, #e74a3b, #c0392b); color: white; border-radius: 12px; padding: 25px; grid-column: span 2; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 15px rgba(231, 74, 59, 0.3); }
+        .rev-total-red-card .title { font-size: 18px; color: #ffebee; font-weight: 600; }
+        .rev-total-red-card .value { font-size: 38px; font-weight: 700; }
+
+        .rev-main-card { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; border-radius: 12px; padding: 20px; grid-column: span 2; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(30, 60, 114, 0.15); }
+        .rev-main-card .title { font-size: 15px; color: #cce5ff; font-weight: 500; }
+        .rev-main-card .value { font-size: 26px; font-weight: 700; }
+        
+        .rev-sub-card { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .rev-sub-card .title { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+        .rev-sub-card .value { font-size: 18px; font-weight: 700; }
+
+        /* Data Tables Grid */
+        .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        .data-card { background: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; }
+        .data-card h3 { font-size: 15px; margin-top: 0; margin-bottom: 15px; color: var(--text-main); border-bottom: 1px solid var(--bg-color); padding-bottom: 10px; }
+        
+        .list-item { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; font-size: 13px; }
+        .list-item .name { flex: 1; padding-right: 10px; color: var(--text-muted); word-break: break-word; line-height: 1.4; }
+        .list-item .amt { font-weight: 600; color: var(--primary); white-space: nowrap; }
+
+        /* Progress Bar for Sub_id */
+        .progress-container { width: 100%; background: #f0f0f0; border-radius: 4px; height: 6px; margin-top: 6px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--primary); border-radius: 4px; }
+
+        .empty-state { text-align: center; color: #aaa; font-size: 13px; padding: 20px 0; }
+
+        @media (max-width: 768px) {
+            .order-grid { grid-template-columns: 1fr 1fr; }
+            .rev-breakdown { grid-template-columns: 1fr; }
+            .rev-total-red-card, .rev-main-card { grid-column: span 1; flex-direction: column; text-align: center; gap: 10px; }
+            .data-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-area">
+        <h2>📊 Shopee Affiliate Pro</h2>
+        <div class="credit-badge">สร้างโดย 3RD STUDIO</div>
+    </div>
+
+    <div id="dateBadge" class="date-badge">📅 ช่วงเวลาข้อมูล: -</div>
+
+    <div class="upload-section" onclick="document.getElementById('csvFile').click();">
+        <label>📁 คลิกอัปโหลดไฟล์ CSV ที่นี่</label>
+        <span id="uploadStatus" style="font-size: 13px; color: var(--text-muted);">ระบบจะดึงยอด, ตรวจสอบสถานะ, แจกแจง Sub_id2 และจัดอันดับสินค้าให้อัตโนมัติ</span>
+        <input type="file" id="csvFile" accept=".csv">
+    </div>
+
+    <div class="section-title">📦 สรุปสถานะออเดอร์ (จำนวนรายการ)</div>
+    <div class="order-grid">
+        <div class="order-card border-primary">
+            <div class="title">ออเดอร์ทั้งหมด</div>
+            <div class="value text-primary" id="countTotal">0</div>
+        </div>
+        <div class="order-card border-success">
+            <div class="title">✅ สำเร็จแล้ว</div>
+            <div class="value text-success" id="countSuccess">0</div>
+        </div>
+        <div class="order-card border-warning">
+            <div class="title">⏳ รอดำเนินการ</div>
+            <div class="value text-warning" id="countPending">0</div>
+        </div>
+        <div class="order-card border-danger">
+            <div class="title">❌ ยกเลิก/ไม่สำเร็จ</div>
+            <div class="value text-danger" id="countCancel">0</div>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <span>💰 รายได้ค่าคอมมิชชั่นสุทธิแยกตามสถานะ</span>
+    </div>
+    <div class="rev-breakdown">
+        <div class="rev-total-red-card">
+            <div class="title">🔥 ยอดรวมที่คาดว่าจะได้รับ (สำเร็จ + รอดำเนินการ)</div>
+            <div class="value" id="netExpected">0.00 ฿</div>
+        </div>
+
+        <div class="rev-main-card">
+            <div class="title">✅ เงินที่ได้ชัวร์ๆ (เฉพาะออเดอร์สำเร็จ)</div>
+            <div class="value" id="netSuccess">0.00 ฿</div>
+        </div>
+        <div class="rev-sub-card" style="border-left: 4px solid var(--warning);">
+            <div class="title">⏳ เงินรอลุ้น (รอดำเนินการ)</div>
+            <div class="value text-warning" id="netPending">0.00 ฿</div>
+        </div>
+        <div class="rev-sub-card" style="border-left: 4px solid var(--danger);">
+            <div class="title">❌ น่าเสียดาย (ยอดที่ถูกยกเลิก)</div>
+            <div class="value text-danger" id="netCancel">0.00 ฿</div>
+        </div>
+    </div>
+
+    <div class="section-title">📊 วิเคราะห์ข้อมูลเชิงลึก (เฉพาะยอดที่ไม่ได้ยกเลิก)</div>
+    <div class="data-grid">
+        
+        <div class="data-card">
+            <h3>🏆 Top 5 สินค้าทำเงิน (Best Sellers)</h3>
+            <div id="topProductsList">
+                <div class="empty-state">รออัปโหลดไฟล์...</div>
+            </div>
+        </div>
+
+        <div class="data-card">
+            <h3>🎯 เช็คช่องทางทำเงิน (Sub_id2 Tracker)</h3>
+            <div id="subIdList">
+                <div class="empty-state">รออัปโหลดไฟล์...</div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    let rawData = [];
+
+    document.getElementById('csvFile').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const statusMsg = document.getElementById('uploadStatus');
+        statusMsg.innerText = "⏳ กำลังวิเคราะห์ข้อมูล...";
+        statusMsg.style.color = "var(--primary)";
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const text = ev.target.result;
+            const lines = text.split(/\r\n|\n/);
+            
+            if(lines.length < 2) return alert("ไฟล์ว่างเปล่าหรือไม่ถูกต้อง");
+
+            rawData = []; 
+            
+            const IDX_STATUS = 1; 
+            const IDX_DATE = 3;   
+            const IDX_PRODUCT = 10; 
+            const IDX_AK = 36;    
+            const IDX_SUB2 = 42;  
+
+            for(let i = 1; i < lines.length; i++) {
+                const rowText = lines[i].trim();
+                if(!rowText) continue; 
+                if (rowText.toLowerCase().includes('total') || rowText.includes('รวม')) continue;
+
+                const cols = parseCSVLine(rowText);
+                
+                if(cols.length > IDX_AK) {
+                    let status = cols[IDX_STATUS] ? cols[IDX_STATUS].trim() : '';
+                    let dateStr = cols[IDX_DATE] ? cols[IDX_DATE].split(' ')[0] : ''; 
+                    let product = cols[IDX_PRODUCT] ? cols[IDX_PRODUCT].trim() : 'ไม่ทราบชื่อสินค้า';
+                    let sub2 = cols[IDX_SUB2] ? cols[IDX_SUB2].trim() : '';
+                    if(!sub2) sub2 = "ไม่ระบุ (Unknown)";
+
+                    let valAK = parseFloat(cols[IDX_AK].replace(/"/g,'').replace(/,/g,'')) || 0;
+
+                    let statusCat = 'pending';
+                    if(status.includes('สำเร็จ')) statusCat = 'success';
+                    else if(status.includes('ยกเลิก') || status.includes('คืน') || status.includes('ไม่สำเร็จ')) statusCat = 'cancel';
+
+                    rawData.push({
+                        status: statusCat,
+                        date: dateStr,
+                        product: product,
+                        subId2: sub2,
+                        ak: valAK
+                    });
+                }
+            }
+
+            statusMsg.innerText = `✅ วิเคราะห์เสร็จสิ้น พบ ${rawData.length} รายการ`;
+            statusMsg.style.color = "var(--success)";
+
+            processData();
+        };
+        reader.readAsText(file, 'UTF-8');
+    });
+
+    function processData() {
+        if(rawData.length === 0) return;
+
+        const fMoney = (n) => n.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ฿';
+        
+        let counts = { total: 0, success: 0, pending: 0, cancel: 0 };
+        let income = { success: 0, pending: 0, cancel: 0 };
+
+        let productMap = {};
+        let subIdMap = {};
+        let dates = [];
+
+        rawData.forEach(item => {
+            counts.total++;
+            counts[item.status]++;
+            income[item.status] += item.ak;
+
+            if(item.date) dates.push(item.date);
+
+            if(item.ak > 0 && item.status !== 'cancel') {
+                productMap[item.product] = (productMap[item.product] || 0) + item.ak;
+                subIdMap[item.subId2] = (subIdMap[item.subId2] || 0) + item.ak;
+            }
+        });
+
+        if(dates.length > 0) {
+            dates.sort();
+            const minDate = dates[0];
+            const maxDate = dates[dates.length - 1];
+            const badge = document.getElementById('dateBadge');
+            badge.style.display = 'block';
+            badge.innerText = minDate === maxDate ? `📅 ข้อมูลประจำวันที่: ${minDate}` : `📅 ข้อมูลตั้งแต่วันที่: ${minDate} ถึง ${maxDate}`;
+        }
+
+        document.getElementById('countTotal').innerText = counts.total.toLocaleString('th-TH');
+        document.getElementById('countSuccess').innerText = counts.success.toLocaleString('th-TH');
+        document.getElementById('countPending').innerText = counts.pending.toLocaleString('th-TH');
+        document.getElementById('countCancel').innerText = counts.cancel.toLocaleString('th-TH');
+
+        // คำนวณยอดคาดว่าจะได้รับ (สำเร็จ + รอดำเนินการ)
+        const expectedTotal = income.success + income.pending;
+        document.getElementById('netExpected').innerText = fMoney(expectedTotal);
+
+        document.getElementById('netSuccess').innerText = fMoney(income.success);
+        document.getElementById('netPending').innerText = fMoney(income.pending);
+        document.getElementById('netCancel').innerText = fMoney(income.cancel);
+
+        const sortedProducts = Object.entries(productMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        let prodHTML = '';
+        if(sortedProducts.length === 0) {
+            prodHTML = '<div class="empty-state">ไม่พบยอดค่าคอมมิชชั่นของสินค้า</div>';
+        } else {
+            sortedProducts.forEach((p, index) => {
+                let medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🔹';
+                prodHTML += `
+                <div class="list-item">
+                    <div class="name">${medal} ${p[0]}</div>
+                    <div class="amt">${fMoney(p[1])}</div>
+                </div>`;
+            });
+        }
+        document.getElementById('topProductsList').innerHTML = prodHTML;
+
+        const sortedSubIds = Object.entries(subIdMap).sort((a, b) => b[1] - a[1]);
+        let subIdHTML = '';
+        if(sortedSubIds.length === 0) {
+            subIdHTML = '<div class="empty-state">ไม่พบข้อมูล Sub_id2 หรือไม่มียอดคอมมิชชั่น</div>';
+        } else {
+            const maxSubVal = sortedSubIds[0][1]; 
+            sortedSubIds.slice(0, 5).forEach(s => {
+                let percent = (s[1] / maxSubVal) * 100;
+                subIdHTML += `
+                <div style="margin-bottom: 12px;">
+                    <div class="list-item" style="margin-bottom: 2px;">
+                        <div class="name" style="color:var(--text-main); font-weight:500;">📌 ${s[0]}</div>
+                        <div class="amt">${fMoney(s[1])}</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar" style="width: ${percent}%;"></div>
+                    </div>
+                </div>`;
+            });
+        }
+        document.getElementById('subIdList').innerHTML = subIdHTML;
+    }
+
+    function parseCSVLine(text) {
+        let result = []; let inQuote = false; let value = '';
+        for (let i = 0; i < text.length; i++) {
+            let char = text[i];
+            if (char === '"') inQuote = !inQuote;
+            else if (char === ',' && !inQuote) { result.push(value); value = ''; }
+            else value += char;
+        }
+        result.push(value); return result;
+    }
+</script>
+</body>
+</html>
